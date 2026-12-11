@@ -1,0 +1,9 @@
+# Python dependencies of the notebook (tested with Python 3.13)
+ucimlrepo>=0.0.7
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+xgboost>=2.1
+matplotlib>=3.9
+seaborn>=0.13
+jupyter>=1.0

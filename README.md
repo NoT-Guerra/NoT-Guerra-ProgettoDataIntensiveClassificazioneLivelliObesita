@@ -2,7 +2,7 @@
 
 A machine learning project for the *Data Intensive Applications* course at the University of Bologna. It predicts a person's obesity level (7 classes, from *Insufficient Weight* to *Obesity Type III*) from eating habits, lifestyle and physical attributes.
 
-The full analysis is in a single Jupyter notebook (written in Italian): [`ElaboartoDataIntensiveClassificazioneLivelliObesità.ipynb`](ElaboartoDataIntensiveClassificazioneLivelliObesità.ipynb).
+The full analysis is in a single Jupyter notebook (written in Italian): [`ElaboratoDataIntensiveClassificazioneLivelliObesita.ipynb`](ElaboratoDataIntensiveClassificazioneLivelliObesita.ipynb).
 
 ## Dataset
 
@@ -18,6 +18,7 @@ The full analysis is in a single Jupyter notebook (written in Italian): [`Elaboa
 6. **Nested cross-validation** (5-fold outer, 3-fold inner `GridSearchCV`) on the two best models.
 7. **Final model**: tuned XGBoost, evaluated with a classification report and confusion matrix.
 8. **Feature importance** and **qualitative error analysis**.
+9. **Habits-only experiment**: the same comparison without `Weight`, `Height` and `BMI`, since the target classes are defined by BMI thresholds.
 
 ## Results
 
@@ -41,6 +42,27 @@ Main findings:
 - The extreme classes (*Insufficient Weight*, *Obesity Type III*) are classified almost perfectly.
 - About 77% of the UCI dataset is synthetic (generated with SMOTE to balance the classes), which makes the classes almost linearly separable by construction. The notebook discusses this as the main limit of the study.
 
+### Without body measurements
+
+The 7 classes are defined by BMI thresholds, so a model that sees weight and height (or BMI) is close to reading the answer. Section 10 of the notebook removes `Weight`, `Height` and `BMI` and predicts the class from habits and demographics only.
+
+| Model (habits only) | Accuracy |
+|---|---|
+| Majority class | 0.166 |
+| KNN | 0.726 |
+| Decision Tree | 0.742 |
+| SVM, RBF kernel | 0.764 |
+| Random Forest | 0.853 |
+| XGBoost | 0.861 |
+| XGBoost (nested CV, mean) | 0.843 |
+| **Random Forest (nested CV, mean)** | **0.858** |
+| **Random Forest (tuned, test set)** | **0.86** |
+
+- Habits carry a real signal: about 86% against 17% for the majority class.
+- Single-threshold models (Decision Tree, SVM) lose about 20 points. Ensembles hold up better because they combine many weak features.
+- The most informative features become age, vegetable intake (`FCVC`), physical activity (`FAF`), screen time (`TUE`), number of meals (`NCP`) and water intake (`CH2O`).
+- *Normal Weight* and the two overweight levels are the hardest to separate. The extreme classes stay above 0.9 F1.
+
 ## Tech stack
 
 Python, Jupyter, pandas, NumPy, scikit-learn, XGBoost, Matplotlib, Seaborn, `ucimlrepo`.
@@ -50,7 +72,7 @@ Python, Jupyter, pandas, NumPy, scikit-learn, XGBoost, Matplotlib, Seaborn, `uci
 Open the notebook in **Google Colab** or a local Jupyter environment and run all cells. The first cell installs the dependencies:
 
 ```bash
-pip install ucimlrepo xgboost pandas numpy matplotlib seaborn scikit-learn
+pip install -r requirements.txt
 jupyter notebook
 ```
 
